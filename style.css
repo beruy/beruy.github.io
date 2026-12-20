@@ -21,10 +21,17 @@ svg[hidden]{display:none}
 .doi{position:relative;z-index:2;display:block;width:fit-content;color:var(--blue);font-size:.9rem;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px;margin:-7px 0 20px}
 .grid .art,.board-crop{aspect-ratio:2;height:auto;width:100%;overflow:hidden;position:relative}
 .grid .art img{position:absolute}
-.board-crop img{position:absolute;bottom:0;left:-50%;width:200%;height:auto}
+/* Frame the Women vs Men collector tile in the original 1301 × 2048 screenshot. */
+.board-crop img{position:absolute;width:calc(100% * 1301 / 238);height:auto;left:calc(-100% * 34 / 238);top:calc(-100% * 872 / 119)}
+.gallery{display:flex;justify-content:center;gap:4px;margin:0 42px 14px 14px;font-weight:700}
+.gallery button{padding:6px 10px;line-height:1.25;border-radius:8px}
+.gallery button[aria-pressed=true]{background:var(--paper);color:var(--blue);box-shadow:0 1px 4px #17284422}
+#themes a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+#themes img{max-height:46vh;width:auto;max-width:94%;object-fit:contain;cursor:zoom-in}
+.list .board-crop{align-self:center}
 .board{margin:0;padding:20px 0 11px;text-align:center;background:var(--surface);font-size:.85rem;color:var(--muted)}
 .board img{width:min(76%,46vh);height:auto;display:block;margin:0 auto 9px;border-radius:4px}
-.list .board-crop{width:185px;flex:none;aspect-ratio:auto;background:var(--surface)}
-.list .board-crop img{width:100%;left:0;top:50%;transform:translateY(-50%)}
+.list .board-crop{width:185px;flex:none;border-radius:0 6px 6px 0}
+
 @media(max-width:810px){.list .board-crop{width:130px}}
 @media(max-width:630px){.list .board-crop{display:none}}

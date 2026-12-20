@@ -8,7 +8,11 @@ const langColors={Kotlin:'#9a51de',Python:'#3678b0',Shell:'#579630'}
 function art(r,full=false){
  if(r.name==='OpenChess'){
   const board='<img src="art/openchess-board.webp" width="1536" height="1536" alt="Women in Physics in ivory against bronze physicists on the emerald chessboard">'
-  return full?'<figure class="board">'+board+'<figcaption>Board preview · Physicists’ Duel</figcaption></figure>':'<div class="board-crop" aria-hidden="true">'+board+'</div>'
+  const screenshot='art/openchess-themes.webp'
+  if(!full)return '<div class="board-crop" aria-hidden="true"><img src="'+screenshot+'" alt="" width="1301" height="2048"></div>'
+  return '<figure class="board"><div class="gallery"><button aria-pressed="true" data-panel="themes">App screenshot</button><button aria-pressed="false" data-panel="duel">Board preview</button></div>'+
+   '<div id="themes">'+link(screenshot,'<img src="'+screenshot+'" width="1301" height="2048" alt="OpenChess Themes and settings, including Women vs Men collector">Open full screenshot ↗')+'</div>'+
+   '<div id="duel" hidden>'+board+'Physicists’ Duel</div></figure>'
  }
  const [tint,ink]=palette[r.art]
  return '<div class="art" aria-hidden="true" style="--tint:'+tint+';--ink:'+ink+'"><img src="art/'+r.art+'.webp" alt=""></div>'
@@ -43,6 +47,14 @@ const dialog=$('#detail')
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!dialog.open&&!e.ctrlKey&&!e.metaKey&&e.target!==$('#query')){e.preventDefault();$('#query').focus()}})
 $('.close').onclick=()=>dialog.close()
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+$('#content').onclick=e=>{
+ const selected=e.target.closest('[data-panel]')
+ if(!selected)return
+ for(const button of all('#content [data-panel]')){
+  button.setAttribute('aria-pressed',button===selected)
+  $('#'+button.dataset.panel).hidden=button!==selected
+ }
+}
 function show(html){$('#content').innerHTML=html;dialog.showModal()}
 $('#about').onclick=()=>show('<div class="info"><div class="eyebrow">About</div><h2 id="dt">Berna Uyanık</h2><p>I hold a PhD in physics and study magnetic impurities and the Kondo effect in zinc oxide (ZnO) nanoribbons.</p><p>I build tools to extract materials data from scientific papers. I also design Android apps for taking handwritten notes and studying chess.</p>'+link('https://github.com/beruy',icon('github')+'My GitHub profile','primary')+'</div>')
 $('#cards').onclick=e=>{
