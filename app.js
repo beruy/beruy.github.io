@@ -2,18 +2,23 @@ const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>'
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const prefs={get(k){try{return localStorage.getItem(k)}catch{}},set(k,v){try{localStorage.setItem(k,v)}catch{}}}
-let records=[], loadState="loading", filter='all', view=prefs.get('view')==='list'?'list':'grid'
+let records=[], loadState="loading", view=prefs.get('view')==='list'?'list':'grid'
 const palette=[['#e3eeff','#163c82'],['#e0f3ec','#13584f'],['#ede8ff','#4c3592'],['#ffefdd','#864117'],['#e1f2fa','#1f4e75'],['#f9e4e8','#753547'],['#e2eeff','#2247a2'],['#e3f3ef','#185765'],['#eee8ff','#5e438c']]
 const langColors={Kotlin:'#9a51de',Python:'#3678b0',Shell:'#579630'}
-function art(r){
+function art(r,full=false){
+ if(r.name==='OpenChess'){
+  const board='<img src="art/openchess-board.webp" width="1536" height="1536" alt="Women in Physics in ivory against bronze physicists on the emerald chessboard">'
+  return full?'<figure class="board">'+board+'<figcaption>Board preview · Physicists’ Duel</figcaption></figure>':'<div class="board-crop" aria-hidden="true">'+board+'</div>'
+ }
  const [tint,ink]=palette[r.art]
  return '<div class="art" aria-hidden="true" style="--tint:'+tint+';--ink:'+ink+'"><img src="art/'+r.art+'.webp" alt=""></div>'
 }
 const dateFmt=new Intl.DateTimeFormat('en-US',{year:'numeric',month:'short',day:'numeric'})
 const link=(url,label,cl='')=>'<a class="'+cl+'" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+label+'</a>'
+const paper=r=>r.doi?link('https://doi.org/'+r.doi,'DOI '+esc(r.doi),'doi'):''
 function meta(r){
  const lang=r.language?'<span><i style="background:'+(langColors[r.language]||'#5680ab')+'"></i>'+esc(r.language)+'</span>':'<span>'+esc(r.topic)+'</span>'
- return '<div class="meta">'+lang+(r.fork?'<span>'+icon('fork')+'Fork</span>':'')+'<time title="Last push" datetime="'+esc(r.date)+'">'+dateFmt.format(new Date(r.date))+'</time>'+(r.parent?link('https://github.com/'+r.parent,'Forked from '+esc(r.parent),'orig'):'')+'</div>'
+ return '<div class="meta">'+lang+'<time title="Last push" datetime="'+esc(r.date)+'">'+dateFmt.format(new Date(r.date))+'</time></div>'
 }
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i').replace(/[_-]/g,' ')
 function render(){
@@ -22,20 +27,18 @@ function render(){
  $('#retry').hidden=loadState!=='error'
  $('#fetchMessage').textContent=loadState==='error'?'Unable to verify public repositories on GitHub.':'Loading public repositories…'
  let q=norm($('#query').value.trim()),order=$('#order').value
- let entries=records.filter(r=>(filter==='all'||r.fork===(filter==='fork'))&&norm([r.name,r.desc,r.language,r.parent,r.topic].join(' ')).includes(q))
+ let entries=records.filter(r=>norm([r.name,r.desc,r.language,r.doi,r.topic].join(' ')).includes(q))
  entries.sort((a,b)=>order==='new'?b.date.localeCompare(a.date):order==='old'?a.date.localeCompare(b.date):a.name.localeCompare(b.name,'en',{sensitivity:'base'})*(order==='za'?-1:1))
  $('#status').textContent=!ready?'':entries.length+(entries.length===1?' repository shown.':' repositories shown.')
  $('#empty').hidden=!ready||!!entries.length
- $('#cards').innerHTML=entries.map(r=>'<article>'+art(r)+'<div class="body"><div class="row"><h3><button data-repo="'+esc(r.name)+'">'+esc(r.name)+'</button></h3><a target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'" title="View on GitHub" aria-label="Open '+esc(r.name)+' on GitHub">'+icon('github')+'</a></div><p>'+esc(r.desc)+'</p>'+meta(r)+'</div></article>').join('')
- all('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===filter))
+ $('#cards').innerHTML=entries.map(r=>'<article>'+art(r)+'<div class="body"><div class="row"><h3><button data-repo="'+esc(r.name)+'">'+esc(r.name)+'</button></h3><a target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'" title="View on GitHub" aria-label="Open '+esc(r.name)+' on GitHub">'+icon('github')+'</a></div><p>'+esc(r.desc)+'</p>'+paper(r)+meta(r)+'</div></article>').join('')
 }
 function switchView(v){
  view=v;$('#cards').className=view;all('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));prefs.set('view',view)
 }
 all('[data-view]').forEach(b=>b.onclick=()=>switchView(b.dataset.view))
-all('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()})
 $('#query').oninput=render; $('#order').onchange=render
-$('#reset').onclick=()=>{$('#query').value='';filter='all';render();$('#query').focus()}
+$('#reset').onclick=()=>{$('#query').value='';render();$('#query').focus()}
 const dialog=$('#detail')
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!dialog.open&&!e.ctrlKey&&!e.metaKey&&e.target!==$('#query')){e.preventDefault();$('#query').focus()}})
 $('.close').onclick=()=>dialog.close()
@@ -45,8 +48,7 @@ $('#about').onclick=()=>show('<div class="info"><div class="eyebrow">About</div>
 $('#cards').onclick=e=>{
  const b=e.target.closest('[data-repo]');if(!b)return
  const r=records.find(r=>r.name===b.dataset.repo)
- const paper=r.name==='thermoelectric-extraction-benchmark'?'<p>'+link('https://doi.org/10.26434/chemrxiv.15010913/v1','Preprint on ChemRxiv')+'</p>':''
- show(art(r)+'<div class="info"><div class="eyebrow">'+esc(r.topic)+'</div><h2 id="dt">'+esc(r.name)+'</h2><p>'+esc(r.desc)+'</p>'+paper+meta(r)+link(r.url,icon('github')+'View on GitHub','primary')+'</div>')
+ show(art(r,true)+'<div class="info"><div class="eyebrow">'+esc(r.topic)+'</div><h2 id="dt">'+esc(r.name)+'</h2><p>'+esc(r.desc)+'</p>'+(r.detail?'<p>'+esc(r.detail)+'</p>':'')+paper(r)+meta(r)+link(r.url,icon('github')+'View on GitHub','primary')+'</div>')
 }
 function theme(dark){
  document.documentElement.classList.toggle('dark',dark)
@@ -90,7 +92,7 @@ theme(prefs.get('theme')==='dark');switchView(view)
 function isListed(r){
  return r?.owner?.login==='beruy' && r.private===false && r.visibility==='public'
   && typeof r.name==='string' && /^[a-zA-Z0-9_.-]+$/.test(r.name)
-  && r.name.toLowerCase()!=='beruy.github.io'
+  && r.fork===false && projectDetails.some(p=>p.name===r.name)
 }
 async function refresh(){
  const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),10000)
@@ -109,7 +111,7 @@ async function refresh(){
     const details=projectDetails.find(s=>s.name===r.name)
     const date=r.pushed_at||r.created_at
     if(!Number.isFinite(Date.parse(date)))continue
-    fresh.push({name:r.name,language:r.language,fork:r.fork,date,url:'https://github.com/beruy/'+r.name,art:details?.art??4,topic:details?.topic||'GitHub',parent:r.fork?details?.parent:null,desc:details?.desc||r.description||'Explore the project files on GitHub.'})
+    fresh.push({...details,language:r.language,date,url:'https://github.com/beruy/'+r.name})
    }
    if(list.length<100)break
   }
