@@ -2,8 +2,8 @@ const projectDetails = [
   {
     "name": "OpenChess",
     "topic": "Android",
-    "desc": "Play Tri-Level Chess, explore the Women in Physics set, or choose which women and men face off in Physicists’ Duel. Practice 38 openings and traps with spaced repetition.",
-    "detail": "In the Women vs Men collector theme, ivory and bronze busts face off on an emerald board. Choose which physicist each piece represents and which team moves first."
+    "desc": "Play Tri-Level Chess, explore the Women in Physics set, or choose which physicists face off in a duel. Practice 38 openings and traps with spaced repetition.",
+    "detail": "In Physicists’ Duel, the collector theme features ivory and bronze busts on an emerald board. Choose which physicist each piece represents and which team moves first."
   },
   {
     "name": "OpenNote",
