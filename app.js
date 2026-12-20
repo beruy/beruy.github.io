@@ -10,8 +10,13 @@ function art(r,full=false){
   const board='<img src="art/openchess-board.webp" width="1536" height="1536" alt="Women in Physics in ivory against bronze physicists on the emerald chessboard">'
   const screenshot='art/openchess-themes.webp'
   if(!full)return '<div class="board-crop" aria-hidden="true"><img src="'+screenshot+'" alt="" width="1301" height="2048"></div>'
-  return '<figure class="board"><div class="gallery"><button aria-pressed="true" data-panel="themes">App screenshot</button><button aria-pressed="false" data-panel="duel">Board preview</button></div>'+
-   '<div id="themes">'+link(screenshot,'<img src="'+screenshot+'" width="1301" height="2048" alt="OpenChess Themes and settings, including Women vs Men collector">Open full screenshot ↗')+'</div>'+
+  const shot=(url,alt)=>link(url,'<img src="'+url+'" width="1301" height="2048" alt="'+alt+'">Open full screenshot ↗')
+  return '<figure class="board"><div class="gallery" role="group" aria-label="OpenChess images">'+
+   '<button aria-pressed="true" data-panel="lineup" aria-controls="lineup">Who is who</button>'+
+   '<button aria-pressed="false" data-panel="themes" aria-controls="themes">Themes</button>'+
+   '<button aria-pressed="false" data-panel="duel" aria-controls="duel">Board preview</button></div>'+
+   '<div id="lineup" class="app-shot">'+shot('art/openchess-who-is-who.webp','OpenChess Who is who menu with Lise Meitner selected as king on the emerald board')+'</div>'+
+   '<div id="themes" class="app-shot" hidden>'+shot(screenshot,'OpenChess Themes and settings, including Women vs Men collector')+'</div>'+
    '<div id="duel" hidden>'+board+'Physicists’ Duel</div></figure>'
  }
  const [tint,ink]=palette[r.art]

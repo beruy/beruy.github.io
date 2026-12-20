@@ -26,8 +26,8 @@ svg[hidden]{display:none}
 .gallery{display:flex;justify-content:center;gap:4px;margin:0 42px 14px 14px;font-weight:700}
 .gallery button{padding:6px 10px;line-height:1.25;border-radius:8px}
 .gallery button[aria-pressed=true]{background:var(--paper);color:var(--blue);box-shadow:0 1px 4px #17284422}
-#themes a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
-#themes img{max-height:46vh;width:auto;max-width:94%;object-fit:contain;cursor:zoom-in}
+.app-shot a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.app-shot img{max-height:46vh;width:auto;max-width:94%;object-fit:contain;cursor:zoom-in}
 .list .board-crop{align-self:center}
 .board{margin:0;padding:20px 0 11px;text-align:center;background:var(--surface);font-size:.85rem;color:var(--muted)}
 .board img{width:min(76%,46vh);height:auto;display:block;margin:0 auto 9px;border-radius:4px}
@@ -35,3 +35,11 @@ svg[hidden]{display:none}
 
 @media(max-width:810px){.list .board-crop{width:130px}}
 @media(max-width:630px){.list .board-crop{display:none}}
+
+.bluesky svg{color:#1185fe}
+.dark .bluesky svg{color:#62b2ff}
+.profiles{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+footer .wrap{flex-wrap:wrap;gap:16px}
+@media(max-width:700px){nav{gap:16px}.profiles{gap:12px 20px}}
+@media(max-width:460px){.gallery{margin:0 44px 12px 5px;gap:1px}.gallery button{padding:6px 5px;font-size:.8rem}.profiles{flex-direction:column;align-items:flex-start}}
+@media(max-width:375px){nav{gap:12px}.gallery{margin:36px 6px 12px}.profiles{width:100%}}
