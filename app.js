@@ -2,7 +2,7 @@ const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>'
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const prefs={get(k){try{return localStorage.getItem(k)}catch{}},set(k,v){try{localStorage.setItem(k,v)}catch{}}}
-let records=snapshot, filter='all', view=prefs.get('view')==='list'?'list':'grid'
+let records=[], loadState="loading", filter='all', view=prefs.get('view')==='list'?'list':'grid'
 const palette=[['#e3eeff','#163c82'],['#e0f3ec','#13584f'],['#ede8ff','#4c3592'],['#ffefdd','#864117'],['#e1f2fa','#1f4e75'],['#f9e4e8','#753547'],['#e2eeff','#2247a2'],['#e3f3ef','#185765'],['#eee8ff','#5e438c']]
 const langColors={Kotlin:'#9a51de',Python:'#3678b0',Shell:'#579630'}
 function art(r){
@@ -17,11 +17,15 @@ function meta(r){
 }
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i').replace(/[_-]/g,' ')
 function render(){
+ const ready=loadState==='ready'
+ $('#fetchState').hidden=ready
+ $('#retry').hidden=loadState!=='error'
+ $('#fetchMessage').textContent=loadState==='error'?'Unable to verify public repositories on GitHub.':'Loading public repositories…'
  let q=norm($('#query').value.trim()),order=$('#order').value
  let entries=records.filter(r=>(filter==='all'||r.fork===(filter==='fork'))&&norm([r.name,r.desc,r.language,r.parent,r.topic].join(' ')).includes(q))
  entries.sort((a,b)=>order==='new'?b.date.localeCompare(a.date):order==='old'?a.date.localeCompare(b.date):a.name.localeCompare(b.name,'en',{sensitivity:'base'})*(order==='za'?-1:1))
- $('#status').textContent=entries.length+(entries.length===1?' repository shown.':' repositories shown.')
- $('#empty').hidden=!!entries.length
+ $('#status').textContent=!ready?'':entries.length+(entries.length===1?' repository shown.':' repositories shown.')
+ $('#empty').hidden=!ready||!!entries.length
  $('#cards').innerHTML=entries.map(r=>'<article>'+art(r)+'<div class="body"><div class="row"><h3><button data-repo="'+esc(r.name)+'">'+esc(r.name)+'</button></h3><a target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'" title="View on GitHub" aria-label="Open '+esc(r.name)+' on GitHub">'+icon('github')+'</a></div><p>'+esc(r.desc)+'</p>'+meta(r)+'</div></article>').join('')
  all('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===filter))
 }
@@ -82,28 +86,47 @@ function draw(){
  }
 }
 new ResizeObserver(draw).observe($('#field'))
-theme(prefs.get('theme')==='dark');switchView(view);render()
+theme(prefs.get('theme')==='dark');switchView(view)
+function isListed(r){
+ return r?.owner?.login==='beruy' && r.private===false && r.visibility==='public'
+  && typeof r.name==='string' && /^[a-zA-Z0-9_.-]+$/.test(r.name)
+  && r.name.toLowerCase()!=='beruy.github.io'
+}
 async function refresh(){
- const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),7500)
+ const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),10000)
+ records=[]
+ loadState='loading'
+ render()
  try{
   const fresh=[]
   for(let page=1;page<=20;page++){
-   const res=await fetch('https://api.github.com/users/beruy/repos?type=owner&per_page=100&page='+page,{credentials:'omit',signal:ac.signal})
-   if(!res.ok)return
+   const res=await fetch('https://api.github.com/users/beruy/repos?type=owner&per_page=100&page='+page,{credentials:'omit',cache:'no-store',signal:ac.signal})
+   if(!res.ok)throw new Error('GitHub unavailable')
    const list=await res.json()
-   if(!Array.isArray(list))return
-   for(let r of list){
-    if(r.owner?.login!=='beruy'||r.private!==false||r.visibility!=='public'||!/^[a-zA-Z0-9_.-]+$/.test(r.name))continue
-    const old=snapshot.find(s=>s.name===r.name)
+   if(!Array.isArray(list))throw new Error('Invalid repository response')
+   for(const r of list){
+    if(!isListed(r))continue
+    const details=projectDetails.find(s=>s.name===r.name)
     const date=r.pushed_at||r.created_at
     if(!Number.isFinite(Date.parse(date)))continue
-    fresh.push({name:r.name,language:r.language||old?.language,fork:r.fork,date,url:'https://github.com/beruy/'+r.name,art:old?.art??4,topic:old?.topic||'GitHub',parent:r.fork?old?.parent:null,desc:old?.desc||r.description||'Explore the project files on GitHub.'})
+    fresh.push({name:r.name,language:r.language,fork:r.fork,date,url:'https://github.com/beruy/'+r.name,art:details?.art??4,topic:details?.topic||'GitHub',parent:r.fork?details?.parent:null,desc:details?.desc||r.description||'Explore the project files on GitHub.'})
    }
    if(list.length<100)break
   }
   records=fresh
-  if(!dialog.open&&!$('#cards').contains(document.activeElement))render()
-  else if(dialog.open)dialog.addEventListener('close',render,{once:true})
- }catch{}finally{clearTimeout(timeout)}
+  loadState='ready'
+ }catch{
+  loadState='error'
+ }finally{
+  clearTimeout(timeout)
+  render()
+ }
 }
+$('#retry').onclick=refresh
+window.addEventListener('pageshow',event=>{
+ if(event.persisted){
+  if(dialog.open)dialog.close()
+  refresh()
+ }
+})
 refresh()

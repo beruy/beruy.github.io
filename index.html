@@ -8,8 +8,8 @@
 <meta name="description" content="Explore Berna Uyanık’s public GitHub repositories in computational physics, scientific data extraction and Android development.">
 <link rel="icon" href="orbit.svg">
 <link rel="stylesheet" href="style.css">
-<script defer src="repos.js"></script>
-<script defer src="app.js"></script>
+<script defer src="repos.js?v=3"></script>
+<script defer src="app.js?v=3"></script>
 </head>
 <body id="top">
 <svg hidden xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -39,8 +39,12 @@
 <label class="sort"><select id="order" aria-label="Sort repositories"><option value="new">Newest</option><option value="old">Oldest</option><option value="az">Name (A–Z)</option><option value="za">Name (Z–A)</option></select><svg><use href="#down"/></svg></label>
 <div class="views" role="group" aria-label="View"><button class="icon" data-view="grid" aria-label="Grid view" aria-pressed="true"><svg><use href="#grid"/></svg></button><button class="icon" data-view="list" aria-label="List view" aria-pressed="false"><svg><use href="#list"/></svg></button></div></div></div>
 <p id="status" aria-live="polite" class="sr"></p>
+<div id="fetchState" style="padding:2.5rem 0;text-align:center" role="status">
+  <p id="fetchMessage">Loading public repositories…</p>
+  <button style="margin:1rem auto;color:var(--blue);font-weight:700" id="retry" hidden>Try again</button>
+</div>
 <div id="cards"></div><div id="empty" hidden><h3>No matching repositories</h3><button class="primary" id="reset">Clear filters</button></div>
 </section></main>
-<footer><div class="wrap"><span>Berna Uyanık</span><a class="gh" href="https://github.com/beruy?tab=repositories" target="_blank" rel="noopener"><svg><use href="#github"/></svg>github.com/beruy</a></div></footer>
+<footer><div class="wrap"><span>Berna Uyanık</span><a class="gh" href="https://github.com/beruy?tab=repositories&amp;type=public" target="_blank" rel="noopener"><svg><use href="#github"/></svg>github.com/beruy</a></div></footer>
 <dialog id="detail" aria-labelledby="dt"><button class="icon close" aria-label="Close"><svg><use href="#close"/></svg></button><div id="content"></div></dialog>
 </body></html>
