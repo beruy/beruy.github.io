@@ -61,7 +61,7 @@ $('#content').onclick=e=>{
  }
 }
 function show(html){$('#content').innerHTML=html;dialog.showModal()}
-$('#about').onclick=()=>show('<div class="info"><div class="eyebrow">About</div><h2 id="dt">Berna Uyanık</h2><p>I hold a PhD in physics and study magnetic impurities and the Kondo effect in zinc oxide (ZnO) nanoribbons.</p><p>I build tools to extract materials data from scientific papers. I also design Android apps for taking handwritten notes and studying chess.</p>'+link('https://github.com/beruy',icon('github')+'My GitHub profile','primary')+'</div>')
+$('#about').onclick=()=>show('<div class="info"><h2 id="dt">About me</h2><p>I hold a PhD in physics and study magnetic impurities and the Kondo effect in zinc oxide (ZnO) nanoribbons.</p><p>I build tools to extract materials data from scientific papers. I also design Android apps for taking handwritten notes and studying chess.</p>'+link('https://github.com/beruy',icon('github')+'My GitHub profile','primary')+'</div>')
 $('#cards').onclick=e=>{
  const b=e.target.closest('[data-repo]');if(!b)return
  const r=records.find(r=>r.name===b.dataset.repo)
