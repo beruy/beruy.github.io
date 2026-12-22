@@ -27,7 +27,7 @@ const link=(url,label,cl='')=>'<a class="'+cl+'" target="_blank" rel="noopener n
 const paper=r=>r.doi?link('https://doi.org/'+r.doi,'DOI '+esc(r.doi),'doi'):''
 function meta(r){
  const lang=r.language?'<span><i style="background:'+(langColors[r.language]||'#5680ab')+'"></i>'+esc(r.language)+'</span>':'<span>'+esc(r.topic)+'</span>'
- return '<div class="meta">'+lang+'<time title="Last push" datetime="'+esc(r.date)+'">'+dateFmt.format(new Date(r.date))+'</time></div>'
+ return '<div class="meta">'+lang+'<time title="Last push to GitHub" datetime="'+esc(r.date)+'">Updated '+dateFmt.format(new Date(r.date))+'</time></div>'
 }
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i').replace(/[_-]/g,' ')
 function render(){
