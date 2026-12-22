@@ -1,5 +1,12 @@
 const projectDetails = [
   {
+    "name": "ggml-for-physicists",
+    "topic": "Course",
+    "art": 7,
+    "desc": "An independent course in development on how ggml, llama.cpp and whisper.cpp run AI models locally, from a computational physicist’s perspective.",
+    "detail": "The course will explore tensor operations, computation graphs and quantization, then show how to run a language model and transcribe speech on your own device."
+  },
+  {
     "name": "OpenChess",
     "topic": "Android",
     "desc": "Play Tri-Level Chess, explore the Women in Physics set, or choose which physicists face off in a duel. Practice 38 openings and traps with spaced repetition.",
