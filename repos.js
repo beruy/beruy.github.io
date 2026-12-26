@@ -3,7 +3,7 @@ const projectDetails = [
     "name": "ggml-for-physicists",
     "topic": "Course",
     "art": 7,
-    "desc": "An independent course in development on how ggml, llama.cpp and whisper.cpp run AI models locally, from a computational physicist’s perspective.",
+    "desc": "An independent course in development on ggml, the tensor library behind llama.cpp and whisper.cpp, explained through the lens of a computational physicist. Lessons in English and Turkish.",
     "detail": "The course will explore tensor operations, computation graphs and quantization, then show how to run a language model and transcribe speech on your own device."
   },
   {
